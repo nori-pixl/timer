@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>全画面クリックストップウォッチ</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #121212; /* 目に優しい黒背景 */
+            color: #ffffff;
+            font-family: monospace;
+            overflow: hidden;
+            user-select: none; /* テキスト選択を無効化 */
+            cursor: pointer;
+        }
+
+        #timer {
+            font-size: 15vw; /* 画面幅に応じてフォントサイズを変更 */
+            font-weight: bold;
+            letter-spacing: -0.05em;
+        }
+
+        #instruction {
+            position: absolute;
+            bottom: 20px;
+            font-size: 1.5rem;
+            color: #888888;
+            font-family: sans-serif;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="timer">00:00.000</div>
+    <div id="instruction">クリック: スタート / ストップ | ダブルクリック: リセット</div>
+
+    <script>
+        let timerElement = document.getElementById('timer');
+        let startTime = 0;
+        let elapsedTime = 0;
+        let timerInterval = null;
+        let isRunning = false;
+
+        function formatTime(time) {
+            let date = new Date(time);
+            let minutes = String(date.getMinutes()).padStart(2, '0');
+            let seconds = String(date.getSeconds()).padStart(2, '0');
+            let milliseconds = String(date.getMilliseconds()).padStart(3, '0');
+            return `${minutes}:${seconds}.${milliseconds.slice(0, 2)}`; // 1/100秒まで表示
+        }
+
+        function startTimer() {
+            startTime = Date.now() - elapsedTime;
+            timerInterval = setInterval(() => {
+                elapsedTime = Date.now() - startTime;
+                timerElement.textContent = formatTime(elapsedTime);
+            }, 10);
+            isRunning = true;
+        }
+
+        function stopTimer() {
+            clearInterval(timerInterval);
+            isRunning = false;
+        }
+
+        function resetTimer() {
+            stopTimer();
+            elapsedTime = 0;
+            timerElement.textContent = "00:00.00";
+        }
+
+        // クリックでスタート・ストップ
+        document.body.addEventListener('click', () => {
+            if (isRunning) {
+                stopTimer();
+            } else {
+                startTimer();
+            }
+        });
+
+        // ダブルクリックでリセット
+        document.body.addEventListener('dblclick', () => {
+            resetTimer();
+        });
+    </script>
+</body>
+</html>
